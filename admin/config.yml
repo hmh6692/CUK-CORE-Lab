@@ -365,6 +365,15 @@ collections:
                 field: { label: "Author", name: "author", widget: "string" }
               - { label: "Journal", name: "source", widget: "string", required: false }
               - { label: "Publication Date", name: "pubdate", widget: "string", required: false }
+              - label: "Publication Status"
+                name: "status"
+                widget: "select"
+                required: false
+                hint: "Use Accepted / in press only for confirmed accepted papers. PubMed updates online-first status automatically."
+                options:
+                  - { label: "Published", value: "published" }
+                  - { label: "Online ahead of print", value: "online-first" }
+                  - { label: "Accepted / in press", value: "in-press" }
               - { label: "DOI", name: "doi", widget: "string", required: false }
               - { label: "Record URL", name: "url", widget: "string", required: false }
               - { label: "Sort Date", name: "sortDate", widget: "string", required: false }

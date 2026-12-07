@@ -12,6 +12,86 @@ const record = (extra = {}) => ({
 });
 const response = (data) => ({ ok: true, json: async () => data });
 const fail = async () => { throw new Error("Simulated outage"); };
+const pubmedXml = (status) => `<PubmedArticleSet><PubmedArticle>
+  <MedlineCitation><PMID>12345</PMID></MedlineCitation>
+  <PubmedData><PublicationStatus>${status}</PublicationStatus></PubmedData>
+</PubmedArticle></PubmedArticleSet>`;
+
+test("PubMed XML distinguishes ahead-of-print from published and unknown states", () => {
+  const { api } = createRuntime();
+  assert.equal(api.pubmedPublicationStatuses(pubmedXml("aheadofprint")).get("12345"), "online-first");
+  for (const status of ["epublish", "ppublish"]) {
+    assert.equal(api.pubmedPublicationStatuses(pubmedXml(status)).get("12345"), "published");
+  }
+  assert.equal(api.pubmedPublicationStatuses(pubmedXml("received")).size, 0);
+  assert.throws(() => api.pubmedPublicationStatuses("<html>Error</html>"), /Invalid PubMed/);
+});
+
+test("electronic dates clarify year-only records without changing another issue year", () => {
+  const { api } = createRuntime();
+  const article = { uid: "12345", title: "Paper", pubstatus: "10", pubdate: "2026", epubdate: "2026 Oct 17" };
+  assert.equal(api.normalizePubmedPublication(article).pubdate, "2026 Oct 17");
+  assert.equal(api.normalizePubmedPublication(article).status, "");
+  assert.equal(api.normalizePubmedPublication({ ...article, pubdate: "2026 Mar", epubdate: "2025 Nov 4" }).pubdate, "2026 Mar");
+  const result = api.mergePublications([
+    record({ pubdate: "2026" }), record({ pubdate: "2026 Aug 25" }),
+  ]);
+  assert.equal(result[0].pubdate, "2026 Aug 25");
+});
+
+test("PubMed status enrichment keeps records when XML is unavailable", async () => {
+  for (const xmlFails of [false, true]) {
+    const { api } = createRuntime("index.html", { fetch: async (url) => {
+      if (url.includes("esearch")) return response({ esearchresult: { idlist: ["12345"] } });
+      if (url.includes("esummary")) return response({ result: { uids: ["12345"], "12345": { uid: "12345", title: "Paper" } } });
+      if (xmlFails) throw new Error("XML outage");
+      return { ok: true, text: async () => pubmedXml("aheadofprint") };
+    } });
+    const result = await api.fetchPubmedPublications(settings({ pubmedQueries: [{ term: "Park[Author]" }] }));
+    assert.equal(result.length, 1);
+    assert.equal(result[0].status, xmlFails ? "" : "online-first");
+    assert.equal(result.failedRequests, xmlFails ? 1 : 0);
+  }
+});
+
+test("published status clears an older in-press label and survives offline recovery", () => {
+  const { api } = createRuntime();
+  const ahead = record({ status: "online-first" });
+  const published = record({ status: "published" });
+  for (const records of [[ahead, published], [published, ahead]]) {
+    assert.equal(api.mergePublications(records)[0].status, "published");
+  }
+  const config = settings({ fallbackPublications: [ahead] });
+  const cache = { settingsKey: api.publicationSettingsKey(config), records: [published] };
+  const restored = api.savedPublicationSnapshot(config, cache).records[0];
+  assert.equal(restored.status, "published");
+  assert.equal(api.publicationStatusHtml(restored), "");
+  assert.equal(api.mergePublications([ahead, record({ provider: "Crossref" })])[0].status, "online-first");
+  assert.equal(api.normalizeSavedPublication(record({ status: "submitted" })).status, "");
+});
+
+test("online-only Crossref metadata does not imply an in-press article", () => {
+  const { api } = createRuntime();
+  const article = api.normalizeCrossrefPublication({ DOI: "10.1234/test", title: ["Paper"], "published-online": { "date-parts": [[2026, 10, 1]] } });
+  assert.equal(api.publicationStatusHtml(article), "");
+});
+
+test("both languages show verified status in recent and complete views", () => {
+  for (const page of ["index.html", "social-pharmacy/index.html"]) {
+    const { api, document } = createRuntime(page);
+    const list = document.querySelector("[data-publication-list]");
+    const expected = page === "index.html" ? "Online ahead of print" : "온라인 선공개";
+    for (const render of [api.renderPublicationCard, api.renderPublicationArchiveItem]) {
+      list.innerHTML = render(record({ status: "online-first" }));
+      assert.equal(list.querySelector(".publication-stage").textContent, expected);
+      list.innerHTML = render(record({ status: "published" }));
+      assert.equal(list.querySelector(".publication-stage"), null);
+    }
+    assert.equal(api.publicationYear({}), "Undated");
+    assert.equal(api.publicationYear({ status: "in-press", pubdate: "2026" }), "In press");
+    assert.equal(api.mergePublications([record(), record({ doi: "10.1234/accepted", status: "in-press", sortDate: "", pubdate: "" })])[0].status, "in-press");
+  }
+});
 
 test("dates sort consistently across ISO, PubMed and partial formats", () => {
   const { api } = createRuntime();
@@ -48,6 +128,18 @@ test("Korean titles are not collapsed into empty or identical English-only keys"
   const { api } = createRuntime();
   assert.notEqual(api.normalizePublicationTitle("약학 연구"), api.normalizePublicationTitle("의료 연구"));
   assert.equal(api.mergePublications([record({ title: "약학 연구", doi: "" }), record({ title: "의료 연구", doi: "" })]).length, 2);
+});
+
+test("verified PubMed IDs merge abbreviated Scholar records and retain the full title", () => {
+  const { api } = createRuntime();
+  const short = record({ provider: "Google Scholar", uid: "12345", title: "An abbreviated title ...", doi: "" });
+  const full = record({ uid: "12345", title: "An abbreviated title with the complete subtitle.", doi: "" });
+  const result = api.mergePublications([short, full]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, full.title);
+  assert.ok(result[0].providers.includes("Google Scholar"));
+  const config = settings({ fallbackPublications: [short] });
+  assert.equal(api.savedPublicationSnapshot(config, { settingsKey: api.publicationSettingsKey(config), records: result }).records[0].title, full.title);
 });
 
 test("publication links reject executable schemes and escape attributes", () => {

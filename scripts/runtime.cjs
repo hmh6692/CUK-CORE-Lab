@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { parseHTML } = require("linkedom");
+const { parseHTML, DOMParser } = require("linkedom");
 
 const root = path.resolve(__dirname, "..");
 
@@ -16,7 +16,7 @@ function createRuntime(page = "index.html", overrides = {}) {
   }
   // Use the same renderers for the browser, offline tests, and search-visible HTML.
   const context = vm.createContext({
-    document, window, console, URL, URLSearchParams, AbortController,
+    document, window, console, URL, URLSearchParams, AbortController, DOMParser,
     setTimeout, clearTimeout, fetch, CORE_STATIC_RENDER: true, ...overrides,
   });
   vm.runInContext(fs.readFileSync(path.join(root, "script.js"), "utf8"), context, { filename: "script.js" });

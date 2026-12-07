@@ -99,9 +99,10 @@ const defaultContent = embeddedContent() || {
       name: "Sun-Kyeong Park, Ph.D.",
       role: "Principal Investigator",
       initials: "SP",
-      title: "Assistant Professor, College of Pharmacy, The Catholic University of Korea.",
+      title: "Associate Professor, College of Pharmacy, The Catholic University of Korea.",
       localName: "박선경 교수",
       localAffiliation: "가톨릭대학교 약학대학 · 보건사회약학",
+      localBio: "가톨릭대학교 약학대학 부교수로서 사회약학, 약물경제성평가와 빅데이터 기반 건강성과연구를 수행합니다.",
       photo: "PI_profile.jpg",
       profileLinks: [
         { label: "ORCID", url: "https://orcid.org/0000-0003-4421-4513", icon: "badge-check" },
@@ -124,7 +125,7 @@ const defaultContent = embeddedContent() || {
       experience: [
         {
           period: "Aug. 2020-Present",
-          role: "Assistant Professor",
+          role: "Faculty member (currently Associate Professor)",
           institution: "College of Pharmacy, The Catholic University of Korea",
         },
         {
@@ -342,16 +343,24 @@ function multilineHtml(value = "") {
   return escapeHtml(value).replaceAll("\n", "<br />");
 }
 
-async function requestJson(path, options = {}, timeoutMs = 10000) {
+async function requestResource(path, options, timeoutMs, format) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(path, { ...options, signal: controller.signal });
     if (!response.ok) throw new Error(`Request failed (${response.status})`);
-    return await response.json();
+    return await response[format]();
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function requestJson(path, options = {}, timeoutMs = 10000) {
+  return requestResource(path, options, timeoutMs, "json");
+}
+
+function requestText(path, options = {}, timeoutMs = 10000) {
+  return requestResource(path, options, timeoutMs, "text");
 }
 
 async function fetchJson(path, fallback) {
@@ -933,8 +942,32 @@ function getDoi(publication) {
   return doiRecord?.value || "";
 }
 
-function normalizePubmedPublication(publication) {
+function normalizePublicationStatus(status) {
+  return ["published", "online-first", "in-press"].includes(status) ? status : "";
+}
+
+function pubmedPublicationStatuses(xml) {
+  const document = new DOMParser().parseFromString(xml, "text/xml");
+  if (!document.querySelector("PubmedArticleSet") || document.querySelector("parsererror")) {
+    throw new Error("Invalid PubMed article response");
+  }
+  const statuses = new Map();
+  for (const article of document.querySelectorAll("PubmedArticle")) {
+    const uid = article.querySelector("MedlineCitation > PMID")?.textContent.trim();
+    const value = article.querySelector("PubmedData > PublicationStatus")?.textContent.trim();
+    const status = value === "aheadofprint" ? "online-first"
+      : ["epublish", "ppublish"].includes(value) ? "published" : "";
+    if (uid && status) statuses.set(uid, status);
+  }
+  return statuses;
+}
+
+function normalizePubmedPublication(publication, status = "") {
   const doi = getDoi(publication);
+  let pubdate = publication.pubdate || publication.sortpubdate || "";
+  const epubdate = publication.epubdate || "";
+  if (pubdate.slice(0, 4) === epubdate.slice(0, 4) &&
+      publicationDateInfo(epubdate).precision > publicationDateInfo(pubdate).precision) pubdate = epubdate;
   return {
     id: publication.uid ? `pmid:${publication.uid}` : "",
     provider: "PubMed",
@@ -942,7 +975,8 @@ function normalizePubmedPublication(publication) {
     title: publication.title || "",
     authors: publication.authors || [],
     source: publication.source || publication.fulljournalname || "",
-    pubdate: publication.pubdate || publication.sortpubdate || "",
+    pubdate,
+    status: normalizePublicationStatus(status),
     doi,
     url: publication.uid ? `https://pubmed.ncbi.nlm.nih.gov/${publication.uid}/` : "",
     sortDate: publication.sortpubdate || publication.pubdate || "",
@@ -960,6 +994,7 @@ function normalizeSavedPublication(publication) {
     authors: publication.authors || [],
     source: publication.source || "",
     pubdate: publication.pubdate || publication.year || "",
+    status: normalizePublicationStatus(publication.status),
     doi,
     url: publication.url || (publication.uid ? `https://pubmed.ncbi.nlm.nih.gov/${publication.uid}/` : doi ? `https://doi.org/${doi}` : ""),
     sortDate: publication.sortDate || publication.pubdate || publication.year || "",
@@ -1045,6 +1080,8 @@ function mergePublications(publications, limit = archivePublicationLimit()) {
 
     const next = { ...existing };
     const shouldPreferIncoming = isEnrichmentProvider(publication.provider);
+    if (/(?:\u2026|\.\.\.)$/.test(next.title.trim()) && publication.title.length > next.title.length &&
+        !/(?:\u2026|\.\.\.)$/.test(publication.title.trim())) next.title = publication.title;
     for (const field of ["uid", "title", "source", "doi", "url"]) {
       if (!next[field] && publication[field]) next[field] = publication[field];
       if (shouldPreferIncoming && ["uid", "source", "doi", "url"].includes(field) && publication[field]) {
@@ -1052,20 +1089,24 @@ function mergePublications(publications, limit = archivePublicationLimit()) {
       }
     }
     // Keep a known day when another provider only supplies a month or year.
-    const existingDate = publicationDateInfo(next.sortDate || next.pubdate);
-    const incomingDate = publicationDateInfo(publication.sortDate || publication.pubdate);
-    if (incomingDate.precision > existingDate.precision) {
-      next.sortDate = publication.sortDate || publication.pubdate;
-      next.pubdate = publication.pubdate || publication.sortDate;
+    for (const field of ["sortDate", "pubdate"]) {
+      if (publicationDateInfo(publication[field]).precision > publicationDateInfo(next[field]).precision) {
+        next[field] = publication[field];
+      }
     }
     if ((!next.authors || !next.authors.length) && publication.authors?.length) next.authors = publication.authors;
+    // Older recovery records must not move a published paper back to in press.
+    const stages = ["in-press", "online-first", "published"];
+    if (normalizePublicationStatus(publication.status) &&
+        stages.indexOf(publication.status) >= stages.indexOf(next.status)) next.status = publication.status;
     next.providers = [...new Set([...(next.providers || []), ...(publication.providers || [publication.provider])].filter(Boolean))];
     merged.set(key, next);
     keys.forEach((candidate) => aliases.set(candidate, key));
   }
 
   return [...merged.values()]
-    .sort((a, b) => sortDateValue(b.sortDate || b.pubdate) - sortDateValue(a.sortDate || a.pubdate))
+    .sort((a, b) => Number(b.status === "in-press") - Number(a.status === "in-press") ||
+      sortDateValue(b.sortDate || b.pubdate) - sortDateValue(a.sortDate || a.pubdate))
     .slice(0, limit);
 }
 
@@ -1083,7 +1124,18 @@ async function fetchPubmedPublications(settings) {
   const summaryUrl = `${eutilsBase}/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json&${eutilsParams}`;
   const summaryData = await requestJson(summaryUrl);
   if (!Array.isArray(summaryData.result?.uids)) throw new Error("Invalid PubMed summary response");
-  return summaryData.result.uids.map((uid) => normalizePubmedPublication(summaryData.result[uid]));
+  let statuses = new Map();
+  let failedRequests = 0;
+  try {
+    // XML exposes explicit publication status; eSummary's numeric flags do not.
+    const xml = await requestText(`${eutilsBase}/efetch.fcgi?db=pubmed&id=${ids.join(",")}&retmode=xml&${eutilsParams}`);
+    statuses = pubmedPublicationStatuses(xml);
+  } catch {
+    failedRequests = 1;
+  }
+  const records = summaryData.result.uids.map((uid) => normalizePubmedPublication(summaryData.result[uid], statuses.get(uid)));
+  records.failedRequests = failedRequests;
+  return records;
 }
 
 async function fetchOrcidPublications(settings) {
@@ -1112,13 +1164,20 @@ async function fetchCrossrefDoiPublications(settings) {
   const dois = (settings.crossrefDois || []).map(normalizeDoi).filter(Boolean);
   if (!dois.length) return [];
 
-  return settlePublicationRequests(
-    dois.map(async (doi) => {
+  const records = [];
+  records.failedRequests = 0;
+  // A short sequential queue avoids bursts against Crossref's public endpoint.
+  for (const doi of dois) {
+    try {
       const data = await requestJson(`${crossrefBase}/${encodeURIComponent(doi)}?${crossrefParams}`);
       if (!data.message?.DOI) throw new Error("Invalid Crossref DOI response");
-      return normalizeCrossrefPublication(data.message, "Crossref");
-    }),
-  );
+      records.push(normalizeCrossrefPublication(data.message, "Crossref"));
+    } catch {
+      records.failedRequests++;
+    }
+  }
+  if (!records.length) throw new Error("Publication source unavailable");
+  return records;
 }
 
 async function fetchCrossrefQueryPublications(settings) {
@@ -1225,6 +1284,7 @@ function renderPublicationCard(publication, mode = "live") {
       <p class="journal-line">
         <span>${escapeHtml(publication.source || "Journal")}</span>
         <span>${escapeHtml(publication.pubdate || "")}</span>
+        ${publicationStatusHtml(publication)}
       </p>
       <p>${escapeHtml(formatAuthors(publication.authors))}</p>
       ${
@@ -1237,7 +1297,25 @@ function renderPublicationCard(publication, mode = "live") {
 }
 
 function publicationYear(publication) {
-  return String(publication.sortDate || publication.pubdate || "").match(/\b(19|20)\d{2}\b/)?.[0] || "In press";
+  if (publication.status === "in-press") return "In press";
+  return String(publication.sortDate || publication.pubdate || "").match(/\b(19|20)\d{2}\b/)?.[0] || "Undated";
+}
+
+function publicationYearLabel(year) {
+  if (year === "In press") return pageText(year, "출판 예정");
+  if (year === "Undated") return pageText(year, "연도 미확인");
+  return year;
+}
+
+function publicationStatusLabel(publication) {
+  if (publication.status === "online-first") return pageText("Online ahead of print", "온라인 선공개");
+  if (publication.status === "in-press") return pageText("Accepted / in press", "게재 승인 · 출판 예정");
+  return "";
+}
+
+function publicationStatusHtml(publication) {
+  const label = publicationStatusLabel(publication);
+  return label ? `<span class="publication-stage">${escapeHtml(label)}</span>` : "";
 }
 
 function renderPublicationArchiveItem(publication, mode = "live") {
@@ -1255,6 +1333,7 @@ function renderPublicationArchiveItem(publication, mode = "live") {
         <p class="journal-line">
           <span>${escapeHtml(publication.source || "Journal")}</span>
           <span>${escapeHtml(publication.pubdate || "")}</span>
+          ${publicationStatusHtml(publication)}
         </p>
         <p>${escapeHtml(formatAuthors(publication.authors))}</p>
       </div>
@@ -1280,8 +1359,8 @@ function renderPublicationArchive(publications, mode = "live") {
       ${[...groups.entries()]
         .map(
           ([year, items]) => `
-            <section class="publication-year-group" aria-label="${escapeHtml(pageText(`${year} publications`, `${year} 논문`))}">
-              <div class="publication-year">${escapeHtml(year === "In press" ? pageText(year, "출판 예정") : year)}</div>
+            <section class="publication-year-group" aria-label="${escapeHtml(pageText(`${publicationYearLabel(year)} publications`, `${publicationYearLabel(year)} 논문`))}">
+              <div class="publication-year">${escapeHtml(publicationYearLabel(year))}</div>
               <div class="publication-year-items">
                 ${items.map((item) => renderPublicationArchiveItem(item, mode)).join("")}
               </div>
@@ -1298,6 +1377,7 @@ function publicationSearchText(publication) {
     publication.title,
     publication.source,
     publication.pubdate,
+    publicationStatusLabel(publication),
     ...(publication.authors || []).map((author) => (typeof author === "string" ? author : author?.name)),
   ]
     .filter(Boolean)
@@ -1318,13 +1398,16 @@ function updatePublicationFilterOptions() {
   if (!publicationYearFilter) return;
   const currentYear = publicationState.year;
   const years = [...new Set(publicationState.records.map(publicationYear))].sort((a, b) => {
+    if (a === b) return 0;
     if (a === "In press") return -1;
     if (b === "In press") return 1;
+    if (a === "Undated") return 1;
+    if (b === "Undated") return -1;
     return Number(b) - Number(a);
   });
   publicationYearFilter.innerHTML = [
     `<option value="all">${pageText("All years", "전체 연도")}</option>`,
-    ...years.map((year) => `<option value="${escapeHtml(year)}">${escapeHtml(year === "In press" ? pageText(year, "출판 예정") : year)}</option>`),
+    ...years.map((year) => `<option value="${escapeHtml(year)}">${escapeHtml(publicationYearLabel(year))}</option>`),
   ].join("");
   const availableYears = new Set(["all", ...years]);
   publicationState.year = availableYears.has(currentYear) ? currentYear : "all";

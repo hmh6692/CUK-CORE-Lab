@@ -45,10 +45,11 @@ The main navigation includes a Korean language link, and the Korean page has
 an English return link. Both are available in the mobile menu as well.
 The Korean page remains excluded from search indexing; the main page is the search entry.
 
-Korean typography reserves serif type for the hero and major section headings.
+Both languages reserve serif type for the hero and major section headings.
 Subheadings, names, controls and body text use the shared sans-serif pairing.
 Body copy uses a 1rem size and 1.75 line height; secondary labels remain smaller.
-These typography rules are scoped to `.korean-page` and do not restyle English pages.
+English uses Source Sans 3 and Source Serif 4; Korean pairs them with the Noto
+families. Korean-specific heading sizes remain scoped to `.korean-page`.
 
 The Prospective Members note includes research questions and inquiry links.
 Edit it under People > People Section Notes > Prospective Members Details;
@@ -71,6 +72,14 @@ The build pre-renders CMS data and the five most recent publications into HTML.
 The complete list, search and year filters continue to work in the browser.
 Stored records remain visible during a refresh or API outage. Source errors,
 empty ORCID works, and the last successful check are reported separately.
+
+PubMed XML supplies explicit online-ahead-of-print status. These papers receive
+a small status label in both views and languages; the label clears when PubMed
+reports publication. If the status request fails, the articles and their last
+known statuses are retained. A missing year alone never means "in press".
+For confirmed accepted papers not yet indexed, use Publications > Saved
+Publications > Publication Status > Accepted / in press. Include a DOI or
+publisher URL when available. Do not list submissions or unconfirmed acceptances.
 
 GitHub Pages rebuilds daily at 21:17 UTC (06:17 KST), after main-branch changes,
 and on manual workflow dispatch. Scheduled runs can be delayed; GitHub can

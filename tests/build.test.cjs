@@ -93,7 +93,7 @@ test("offline build retains complete source data and pre-renders public content"
   }
 });
 
-test("Korean typography reserves serif for major headings and unifies body rhythm", async () => {
+test("both languages reserve serif for major headings and unify body rhythm", async () => {
   const css = await fs.readFile(path.join(root, "styles.css"), "utf8");
   const { document } = parseHTML(`<html><head><style>${css}</style></head><body></body></html>`);
   const rules = [...document.querySelector("style").sheet.cssRules].filter((rule) => rule.selectorText);
@@ -104,6 +104,23 @@ test("Korean typography reserves serif for major headings and unifies body rhyth
     return rule.style;
   };
 
+  for (const selector of ["body", ".research-card h3", ".pi-card h3", ".member-card h3", ".member-group-heading h3", ".publication-year"]) {
+    assert.equal(styleFor(selector).getPropertyValue("font-family"), "var(--font-en-sans)");
+  }
+  for (const selector of [".hero-local", ".profile-local strong"]) {
+    assert.equal(styleFor(selector).getPropertyValue("font-family"), "var(--font-kr-sans)");
+  }
+  for (const selector of ["body", ".intro-copy", ".about-local", ".prospective-note p", ".recruitment-questions li"]) {
+    assert.equal(styleFor(selector).getPropertyValue("font-size"), "1rem");
+  }
+  for (const selector of ["body", ".prospective-note p", ".recruitment-questions li"]) {
+    assert.equal(styleFor(selector).getPropertyValue("line-height"), "1.75");
+  }
+  const englishSerifHeadings = [".hero h1", ".section-grid h2", ".section-heading h2", ".contact-inner h2"];
+  for (const selector of englishSerifHeadings) {
+    assert.equal(styleFor(selector).getPropertyValue("font-family"), "var(--font-en-serif)");
+  }
+
   for (const selector of [".korean-page h3", ".korean-page h4", ".korean-page .hero-local", ".korean-page .profile-local strong", ".korean-page .publication-year"]) {
     assert.equal(styleFor(selector).getPropertyValue("font-family"), "var(--font-kr-sans)");
   }
@@ -111,14 +128,15 @@ test("Korean typography reserves serif for major headings and unifies body rhyth
     assert.equal(styleFor(selector).getPropertyValue("font-size"), "1rem");
     assert.equal(styleFor(selector).getPropertyValue("line-height"), "1.75");
   }
-  const serifHeadings = [".korean-page .section-grid h2", ".korean-page .section-heading h2", ".korean-page .contact-inner h2"];
-  for (const selector of serifHeadings) {
+  const koreanSerifHeadings = [".korean-page .section-grid h2", ".korean-page .section-heading h2", ".korean-page .contact-inner h2"];
+  for (const selector of koreanSerifHeadings) {
     assert.equal(styleFor(selector).getPropertyValue("font-family"), "var(--font-kr-serif)");
   }
+  const serifHeadings = [...englishSerifHeadings, ...koreanSerifHeadings];
   for (const rule of rules) {
     if (!rule.style.getPropertyValue("font-family").includes("serif")) continue;
-    for (const selector of selectors(rule).filter((item) => item.includes(".korean-page"))) {
-      assert.ok(serifHeadings.includes(selector), `Unexpected Korean serif style: ${selector}`);
+    for (const selector of selectors(rule)) {
+      assert.ok(serifHeadings.includes(selector), `Unexpected serif style: ${selector}`);
     }
   }
 });
@@ -149,6 +167,23 @@ test("CMS profile changes update Korean content and structured data", async () =
   assert.equal(document.querySelector(".contact-link").getAttribute("href"), "mailto:updated@example.org");
   const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
   assert.equal(schema["@graph"].find((item) => item["@type"] === "Person").jobTitle, "Updated academic title");
+});
+
+test("current PI rank is consistent in both languages and structured data", async () => {
+  const content = await loadContent();
+  for (const page of ["index.html", "social-pharmacy/index.html"]) {
+    const { api, document } = createRuntime(page);
+    api.renderPageContent(content);
+    const profile = document.querySelector(".pi-card").textContent;
+    assert.match(profile, /Associate Professor/);
+    assert.doesNotMatch(profile, /Assistant Professor|조교수/);
+    if (page.includes("social-pharmacy")) assert.match(profile, /부교수/);
+    const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    assert.match(schema["@graph"].find((entity) => entity["@type"] === "Person").jobTitle, /Associate Professor/);
+  }
+  const experience = content.people.principalInvestigator.experience[0];
+  assert.equal(experience.period, "Aug. 2020-Present");
+  assert.equal(experience.role, "Faculty member (currently Associate Professor)");
 });
 
 test("Korean PI uses the shared portrait fallback without adding student photos", async () => {

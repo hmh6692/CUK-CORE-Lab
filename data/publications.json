@@ -17,6 +17,90 @@
   "scholarUrl": "https://scholar.google.co.kr/citations?hl=en&user=-3ZiVL4AAAAJ&view_op=list_works&sortby=pubdate",
   "fallbackPublications": [
     {
+      "provider": "PubMed",
+      "uid": "43130531",
+      "title": "Temporal Trends in Mortality and Causes of Death in Heart Failure Clinical Trials: A Systematic Review and Meta-Regression Analysis.",
+      "authors": ["Kim JS", "Kim DW", "Park SK", "Kim ES", "Lee SY", "Jung MH", "Kim JJ", "Youn JC", "Butler J"],
+      "source": "JACC Heart Fail",
+      "pubdate": "2026 Dec 1",
+      "sortDate": "2026/12/01 00:00",
+      "status": "online-first",
+      "doi": "10.1016/j.jchf.2026.103504",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43130531/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "42982055",
+      "title": "Declining Cost-Effectiveness of Gastric Cancer Screening Over a Decade: A Cohort Modelling Study.",
+      "authors": ["Nam KA", "Kang D", "Lee J", "Lee HY", "Kim I", "Cho YK", "Park SK", "Park JM"],
+      "source": "Endoscopy",
+      "pubdate": "2026 Nov 4",
+      "sortDate": "2026/11/04 00:00",
+      "status": "online-first",
+      "doi": "10.1055/a-2997-9672",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42982055/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "42909974",
+      "title": "Stakeholder Perspectives on Incorporating Patient Preference Information into Drug and Medical Device Regulatory Decision-Making in Korea.",
+      "authors": ["Song HJ", "Jung HI", "Choi GH", "Yoon Y", "Park MH", "Park SK", "Lee EK"],
+      "source": "Patient Prefer Adherence",
+      "pubdate": "2026 Oct 17",
+      "sortDate": "2026/10/17 00:00",
+      "status": "published",
+      "doi": "10.2147/PPA.S634730",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42909974/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "43047511",
+      "title": "Intention to use chatbots for hair loss treatment: A structural equation modeling study examining the moderating role of appearance-related self-esteem.",
+      "authors": ["Choi HG", "Park SK", "Ban KA", "Yu WR", "Lee EK"],
+      "source": "Digit Health",
+      "pubdate": "2026 Oct 8",
+      "sortDate": "2026/10/08 00:00",
+      "status": "published",
+      "doi": "10.1177/20552076261495239",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43047511/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "42668853",
+      "title": "Variation in Attribute Prioritization and Design of Discrete Choice Experiments Across Pharmaceuticals and Medical Devices Patient Preference: A Systematic Review.",
+      "authors": ["Jang DH", "Park SK", "Jung HI", "Choi GH", "Song HJ", "Cho H", "Lee S", "Park MH", "Wilson L", "Lee EK"],
+      "source": "Patient Prefer Adherence",
+      "pubdate": "2026 Aug 25",
+      "sortDate": "2026/08/25 00:00",
+      "status": "published",
+      "doi": "10.2147/PPA.S576996",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42668853/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "42551688",
+      "title": "Sampling frequency has architecture-dependent effects on electrocardiogram deep learning classification: Convolutional neural networks are robust, whereas transformers benefit modestly.",
+      "authors": ["Freedman C", "Hassan SZ", "Alvarez M", "Elhajj P", "Kim P", "Park SK", "Park C", "Hirji S", "Grimm JC", "Vallabhajosyula S", "Nanna M", "Okoh A", "Unlu O", "Pantlin P", "Fenrich A", "Hong M"],
+      "source": "Heart Rhythm",
+      "pubdate": "2026 Aug 4",
+      "sortDate": "2026/08/04 00:00",
+      "status": "online-first",
+      "doi": "10.1016/j.hrthm.2026.07.045",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42551688/"
+    },
+    {
+      "provider": "PubMed",
+      "uid": "42304457",
+      "title": "Exploring trends of cost-effectiveness thresholds in South Korea: systematic review of pharmacoeconomic evaluations since introduction of the positive list system.",
+      "authors": ["Kim HJ", "Nam KA", "Jang SC", "Ban KA", "Lee EK", "Park SK"],
+      "source": "Cost Eff Resour Alloc",
+      "pubdate": "2026 Jun 16",
+      "sortDate": "2026/06/16 00:00",
+      "status": "published",
+      "doi": "10.1186/s12962-026-00787-0",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42304457/"
+    },
+    {
       "provider": "Google Scholar",
       "title": "Economic evaluation of diversion programs for people with drug-related legal involvement: a systematic review",
       "authors": [
@@ -487,6 +571,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "35064415",
+      "doi": "10.1007/s11136-021-03059-x",
       "title": "Health-related quality of life among elderly breast cancer patients treated with adjuvant endocrine therapy: a US Medicare population-based study",
       "authors": [
         "C Park",
@@ -596,9 +682,10 @@
         "SH Kwon"
       ],
       "source": "BMJ Support Palliat Care",
-      "pubdate": "2020 Dec 29",
+      "pubdate": "2024 May 1",
+      "status": "published",
       "url": "https://pubmed.ncbi.nlm.nih.gov/33376113/",
-      "sortDate": "2020/12/29 00:00",
+      "sortDate": "2024/05/01 00:00",
       "uid": "33376113",
       "doi": "10.1136/bmjspcare-2020-002453"
     },
@@ -620,6 +707,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "32965131",
+      "doi": "10.1080/03007995.2020.1826917",
       "title": "The economic impact of disease progression and death in hormone receptor positive (HR+), human epidermal growth factor receptor 2 negative (HER2-) advanced breast cancer …",
       "authors": [
         "SK Park",
@@ -653,6 +742,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "31608715",
+      "doi": "10.1080/14737167.2019.1680289",
       "title": "Economic evaluations of oral medications for breast cancer treatment in the US: a systematic review with a focus on cost-effectiveness threshold",
       "authors": [
         "SK Park",
@@ -736,6 +827,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "29397553",
+      "doi": "10.1007/s40264-018-0638-2",
       "title": "The uncertainty of the association between proton pump inhibitor use and the risk of dementia: prescription sequence symmetry analysis using a Korean healthcare database …",
       "authors": [
         "SK Park",
@@ -767,6 +860,7 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "28079510",
       "title": "A comparison of discontinuation rates of tofacitinib and biologic disease-modifying anti-rheumatic drugs in rheumatoid arthritis: a systematic review and Bayesian network meta …",
       "authors": [
         "SK Park",
@@ -783,6 +877,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "27771177",
+      "doi": "10.1016/j.clinthera.2016.09.016",
       "title": "Cost-effectiveness analysis of treatment sequence initiating with etanercept compared with leflunomide in rheumatoid arthritis: impact of reduced etanercept cost with patent …",
       "authors": [
         "SK Park",
@@ -833,6 +929,8 @@
     },
     {
       "provider": "Google Scholar",
+      "uid": "24469604",
+      "doi": "10.1007/s12272-014-0337-1",
       "title": "Comparative effectiveness of cycling of tumor necrosis factor-α (TNF-α) inhibitors versus switching to non-TNF biologics in rheumatoid arthritis patients with inadequate …",
       "authors": [
         "HL Kim",

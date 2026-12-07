@@ -36,7 +36,8 @@ body {
   color: var(--ink);
   background: var(--wash);
   font-family: var(--font-en-sans);
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.75;
 }
 
 html[lang="ko"] body {
@@ -243,7 +244,8 @@ summary:focus-visible {
   max-width: 650px;
   margin: 24px 0 0;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 1.2rem;
+  font-size: 1.125rem;
+  line-height: 1.75;
 }
 
 .hero-local {
@@ -252,9 +254,10 @@ summary:focus-visible {
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.28);
   color: rgba(255, 255, 255, 0.82);
-  font-family: var(--font-kr-serif);
-  font-size: 0.94rem;
-  font-weight: 600;
+  font-family: var(--font-kr-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.6;
 }
 
 .hero-local:hover {
@@ -288,6 +291,7 @@ summary:focus-visible {
 .button {
   padding: 0 18px;
   border: 1px solid transparent;
+  font-weight: 600;
 }
 
 .button:hover,
@@ -346,7 +350,7 @@ summary:focus-visible {
   display: grid;
   gap: 18px;
   color: #2d3c38;
-  font-size: 1.06rem;
+  font-size: 1rem;
 }
 
 .intro-paragraphs {
@@ -363,7 +367,7 @@ summary:focus-visible {
   border-left: 3px solid var(--gold);
   color: var(--green);
   font-family: var(--font-kr-sans);
-  font-size: 0.96rem;
+  font-size: 1rem;
   line-height: 1.75;
 }
 
@@ -416,7 +420,10 @@ summary:focus-visible {
 .team-notes h3,
 .member-card h3 {
   margin: 18px 0 10px;
-  line-height: 1.25;
+  font-family: var(--font-en-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .research-card p,
@@ -578,7 +585,7 @@ summary:focus-visible {
   background: transparent;
   font: inherit;
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -621,7 +628,7 @@ summary:focus-visible {
 
 .publication-card h3 {
   margin-top: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .publication-card .source-line {
@@ -657,6 +664,18 @@ summary:focus-visible {
   font-size: 0.9rem;
 }
 
+.publication-stage {
+  align-self: center;
+  padding: 2px 8px;
+  border: 1px solid rgba(47, 107, 88, 0.22);
+  border-radius: 4px;
+  color: var(--green);
+  background: #edf4f0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .publication-archive {
   display: grid;
   gap: 18px;
@@ -680,9 +699,10 @@ summary:focus-visible {
   border-radius: 8px;
   color: var(--green);
   background: rgba(255, 255, 255, 0.78);
-  font-family: var(--font-en-serif);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-en-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .publication-year-items {
@@ -731,7 +751,8 @@ summary:focus-visible {
 .publication-row h3 {
   margin: 0;
   font-size: 1rem;
-  line-height: 1.35;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .publication-row h3 a {
@@ -910,7 +931,7 @@ summary:focus-visible {
   margin: 0 0 6px;
   color: var(--green-2);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -924,15 +945,17 @@ summary:focus-visible {
 
 .profile-local strong {
   color: var(--ink);
-  font-family: var(--font-kr-serif);
-  font-size: 0.94rem;
+  font-family: var(--font-kr-sans);
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.6;
 }
 
 .profile-local span {
   color: var(--green-2);
   font-family: var(--font-kr-sans);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
 .profile-links {
@@ -953,7 +976,7 @@ summary:focus-visible {
   color: var(--green);
   background: rgba(255, 255, 255, 0.64);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .profile-link:hover {
@@ -969,8 +992,9 @@ summary:focus-visible {
 .profile-subheading {
   margin: 22px 0 10px;
   color: var(--ink);
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -990,8 +1014,9 @@ summary:focus-visible {
   padding: 0 14px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
   text-transform: uppercase;
   list-style: none;
 }
@@ -1109,14 +1134,14 @@ summary:focus-visible {
 }
 
 .prospective-note p {
-  font-size: 0.95rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.75;
 }
 
 .prospective-note h4 {
   margin: 0;
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.5;
 }
 
@@ -1141,8 +1166,8 @@ summary:focus-visible {
   gap: 12px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.75;
 }
 
 .recruitment-questions svg,
@@ -1242,8 +1267,10 @@ summary:focus-visible {
 
 .member-group-heading h3 {
   margin: 0;
-  font-family: var(--font-en-serif);
-  font-size: 1.45rem;
+  font-family: var(--font-en-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .member-group-heading span {
@@ -1272,8 +1299,6 @@ summary:focus-visible {
 
 .member-card h3 {
   margin: 0;
-  font-family: var(--font-en-serif);
-  font-size: 1.35rem;
 }
 
 .member-card p + p {
@@ -1541,11 +1566,11 @@ summary:focus-visible {
   }
 
   .hero-lede {
-    font-size: 1.08rem;
+    font-size: 1.125rem;
   }
 
   .hero-local {
-    font-size: 0.88rem;
+    font-size: 0.875rem;
   }
 
   .intro-section,
@@ -1635,6 +1660,7 @@ summary:focus-visible {
     --localized-heading-size: 1.75rem;
   }
 
+  .hero-lede,
   .korean-page .hero-lede {
     font-size: 1rem;
   }
