@@ -174,16 +174,22 @@ test("current PI rank is consistent in both languages and structured data", asyn
   for (const page of ["index.html", "social-pharmacy/index.html"]) {
     const { api, document } = createRuntime(page);
     api.renderPageContent(content);
-    const profile = document.querySelector(".pi-card").textContent;
-    assert.match(profile, /Associate Professor/);
+    const profile = document.querySelector(".pi-card h3 + p").textContent;
+    assert.match(profile, page.includes("social-pharmacy") ? /부교수/ : /Associate Professor/);
     assert.doesNotMatch(profile, /Assistant Professor|조교수/);
-    if (page.includes("social-pharmacy")) assert.match(profile, /부교수/);
+    const experience = [...document.querySelectorAll(".experience-list li")].slice(0, 2).map((item) => ({
+      period: item.querySelector("span").textContent,
+      role: item.querySelector("strong").textContent,
+    }));
+    assert.deepEqual(experience, [
+      { period: "Oct. 2026-Present", role: "Associate Professor" },
+      { period: "Aug. 2020-Sep. 2026", role: "Assistant Professor" },
+    ]);
     const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
     assert.match(schema["@graph"].find((entity) => entity["@type"] === "Person").jobTitle, /Associate Professor/);
   }
-  const experience = content.people.principalInvestigator.experience[0];
-  assert.equal(experience.period, "Aug. 2020-Present");
-  assert.equal(experience.role, "Faculty member (currently Associate Professor)");
+  const fallback = createRuntime().evaluate("JSON.stringify(defaultContent.people.principalInvestigator.experience)");
+  assert.deepEqual(JSON.parse(fallback), content.people.principalInvestigator.experience);
 });
 
 test("Korean PI uses the shared portrait fallback without adding student photos", async () => {

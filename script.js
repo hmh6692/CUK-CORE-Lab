@@ -124,8 +124,13 @@ const defaultContent = embeddedContent() || {
       ],
       experience: [
         {
-          period: "Aug. 2020-Present",
-          role: "Faculty member (currently Associate Professor)",
+          period: "Oct. 2026-Present",
+          role: "Associate Professor",
+          institution: "College of Pharmacy, The Catholic University of Korea",
+        },
+        {
+          period: "Aug. 2020-Sep. 2026",
+          role: "Assistant Professor",
           institution: "College of Pharmacy, The Catholic University of Korea",
         },
         {
