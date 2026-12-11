@@ -548,7 +548,7 @@ function renderKoreanPage({ site, research, people, publications, korean = {} })
   languageLink.href = "../";
   languageLink.lang = "en";
   languageLink.textContent = "English";
-  document.querySelector("[data-brand-home]")?.setAttribute("href", "../");
+  setText("[data-join-link]", "진학 안내");
   document.querySelector("[data-brand-home]")?.setAttribute("aria-label", site.brand.name + " 홈");
   document.querySelector("[data-hero-local]")?.setAttribute("href", "#people");
   setText("[data-publication-all-label]", "전체 논문");
@@ -563,7 +563,7 @@ function renderKoreanPage({ site, research, people, publications, korean = {} })
     [".publication-tabs", "aria-label", "논문 목록"],
     ["[data-refresh-publications]", "aria-label", "논문 새로고침"],
     ["[data-refresh-publications]", "title", "새 논문 확인"],
-    ["[data-publication-search]", "placeholder", "논문 제목, 저자, 학술지 검색"],
+    ["[data-publication-search]", "placeholder", "제목, 저자, 학술지, DOI 검색"],
     ["[data-publication-year]", "aria-label", "출판 연도"],
   ]) document.querySelector(selector)?.setAttribute(attribute, value);
 
@@ -818,6 +818,8 @@ function renderPeople(people) {
     "[data-team-notes]",
     notes.map((note) => teamNoteHtml(note, pi)).join(""),
   );
+  const joinLink = document.querySelector("[data-join-link]");
+  if (joinLink) joinLink.hidden = !teamNotes?.querySelector(".prospective-note");
 
   const memberGrid = document.querySelector("[data-member-grid]");
   if (!memberGrid) return;
@@ -1266,7 +1268,7 @@ async function collectPublications(settings, previous = {}) {
 function publicationLinks(publication) {
   const rawDoi = normalizeDoi(getDoi(publication));
   const doi = /^10\.\d{4,9}\/\S+$/i.test(rawDoi) ? rawDoi : "";
-  const doiUrl = doi ? `https://doi.org/${encodeURIComponent(doi)}` : "";
+  const doiUrl = doi ? `https://doi.org/${doi.split("/").map(encodeURIComponent).join("/")}` : "";
   const pubmedUrl = /^\d+$/.test(String(publication.uid || "")) ? `https://pubmed.ncbi.nlm.nih.gov/${publication.uid}/` : "";
   return {
     doi,
@@ -1382,6 +1384,7 @@ function publicationSearchText(publication) {
     publication.title,
     publication.source,
     publication.pubdate,
+    normalizeDoi(getDoi(publication)),
     publicationStatusLabel(publication),
     ...(publication.authors || []).map((author) => (typeof author === "string" ? author : author?.name)),
   ]
@@ -1391,7 +1394,8 @@ function publicationSearchText(publication) {
 }
 
 function filteredArchivePublications() {
-  const query = publicationState.query.trim().toLocaleLowerCase();
+  const term = publicationState.query.trim().toLocaleLowerCase();
+  const query = normalizeDoi(term.replace(/^doi:\s*/i, "")).replace(/%2f/g, "/") || term;
   return publicationState.records.filter((publication) => {
     const matchesYear = publicationState.year === "all" || publicationYear(publication) === publicationState.year;
     const matchesQuery = !query || publicationSearchText(publication).includes(query);
@@ -1443,23 +1447,28 @@ function updatePublicationChrome() {
   if (publicationCount) publicationCount.textContent = total ? String(total) : "";
   if (publicationSummary) {
     const isFiltered = publicationState.view === "all" && (publicationState.query.trim() || publicationState.year !== "all");
+    publicationSummary.classList.toggle("visually-hidden", publicationState.view !== "all");
     publicationSummary.textContent = isFiltered
       ? pageText(`${visibleCount} matching - ${total} total`, `검색 결과 ${visibleCount}편 / 전체 ${total}편`)
       : pageText(`${visibleCount} shown - ${total} total`, `${visibleCount}편 표시 / 전체 ${total}편`);
   }
   if (publicationStatus) {
-    const failed = publicationState.sourceResults.some((source) => ["error", "partial"].includes(source.status));
+    const failed = publicationState.sourceResults.some((source) => source.status === "error");
+    const partial = publicationState.sourceResults.some((source) => source.status === "partial");
+    const warning = failed ? pageText("Some sources unavailable", "일부 출처 연결 불가")
+      : partial ? pageText("Partial update", "일부만 반영") : "";
     publicationStatus.textContent = publicationState.isRefreshing ? pageText("Checking publication sources...", "논문 출처 확인 중...")
       : !total ? pageText("No publication records available.", "등록된 논문이 없습니다.")
-      : `${stamp ? pageText(`Last checked ${stamp}`, `최근 확인 ${stamp}`) : pageText("Saved publication records", "저장된 논문 목록")}${failed ? pageText(" - Some sources unavailable", " - 일부 출처 연결 불가") : ""}`;
+      : [stamp ? pageText(`Last checked ${stamp}`, `최근 확인 ${stamp}`) : pageText("Saved publication records", "저장된 논문 목록"), warning].filter(Boolean).join(" · ");
   }
   if (publicationQuery && publicationState.sourceResults.length) {
-    publicationQuery.textContent = publicationState.sourceResults.map((source) => {
+    const results = publicationState.sourceResults.map((source) => {
       if (source.status === "error") return `${source.name}: ${pageText("unavailable", "연결 불가")}`;
       if (source.status === "partial") return `${source.name}: ${pageText("partial", "일부 반영")}`;
       if (source.status === "empty") return `${source.name}: ${pageText("no public records", "공개 논문 없음")}`;
       return source.name;
     }).join(" / ");
+    publicationQuery.textContent = pageText(`Sources: ${results}`, `출처: ${results}`);
   }
 }
 
@@ -1558,6 +1567,7 @@ function setupNavigation() {
   if (!nav || !navToggle) return;
   const korean = document.documentElement.lang === "ko";
   const setOpen = (isOpen) => {
+    if (nav.classList.contains("is-open") === isOpen) return;
     nav.classList.toggle("is-open", isOpen);
     navToggle.setAttribute("aria-expanded", String(isOpen));
     navToggle.setAttribute("aria-label", korean ? (isOpen ? "메뉴 닫기" : "메뉴 열기") : (isOpen ? "Close navigation" : "Open navigation"));

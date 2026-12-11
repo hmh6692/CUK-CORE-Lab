@@ -249,6 +249,39 @@ test("publication tabs support arrow keys and panel associations", () => {
   assert.equal(document.querySelector("[data-publication-filters]").hidden, false);
 });
 
+test("the complete list accepts DOI text and resolver links and retains year filtering", () => {
+  const { api, document, window } = createRuntime();
+  api.renderPublications([record(), record({ doi: "10.1234/another", title: "Other", sortDate: "2025-01-01" })]);
+  api.setupPublicationViews();
+  document.querySelector('[data-publication-view="all"]').click();
+  const input = document.querySelector("[data-publication-search]");
+  for (const term of ["10.1234/SAVED", "doi: 10.1234/saved", "https://doi.org/10.1234%2Fsaved", api.publicationLinks(record()).doiUrl]) {
+    input.value = term;
+    input.dispatchEvent(new window.Event("input"));
+    assert.equal(document.querySelectorAll(".publication-row").length, 1);
+    assert.equal(document.querySelector(".publication-row h3").textContent, "Saved article");
+  }
+  const year = document.querySelector("[data-publication-year]");
+  year.value = "2025";
+  year.dispatchEvent(new window.Event("change"));
+  assert.ok(document.querySelector(".publication-empty"));
+});
+
+test("source details collapse independently of partial update warnings in both languages", () => {
+  for (const page of ["index.html", "social-pharmacy/index.html"]) {
+    const { api, document } = createRuntime(page);
+    api.renderPublications([record()], "partial", { sourceResults: [{ name: "Crossref DOI", status: "partial" }] });
+    const details = document.querySelector("details.publication-meta");
+    assert.equal(details.hasAttribute("open"), false);
+    assert.match(details.querySelector("summary").textContent, page.startsWith("social") ? /일부만 반영/ : /Partial update/);
+    assert.match(details.querySelector("[data-publication-query]").textContent, /Crossref DOI/);
+    details.setAttribute("open", "");
+    api.renderPublications([record()], "live", { sourceResults: [{ name: "PubMed", status: "ok" }] });
+    assert.equal(details.hasAttribute("open"), true);
+    assert.doesNotMatch(details.textContent, /Crossref DOI|일부만 반영|Partial update/);
+  }
+});
+
 test("mobile menu closes on Escape and reports its state", () => {
   const { api, document, window } = createRuntime();
   api.setupNavigation();

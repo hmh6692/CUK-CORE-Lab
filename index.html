@@ -153,9 +153,9 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;family=Noto+Serif+KR:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600;700;800&amp;family=Source+Serif+4:wght@600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261207-1" />
+    <link rel="stylesheet" href="styles.css?v=20261212-1" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-    <script src="script.js?v=20261207-2" defer></script>
+    <script src="script.js?v=20261212-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -178,6 +178,7 @@
         <a href="#research">Research</a>
         <a href="#publications">Publications</a>
         <a href="#people">People</a>
+        <a href="#prospective-members" data-join-link hidden>Join the Lab</a>
         <a href="#contact">Contact</a>
         <a href="social-pharmacy/" lang="ko" data-language-switch>한국어</a>
       </nav>
@@ -263,11 +264,6 @@
           </div>
         </div>
 
-        <div class="publication-meta">
-          <span data-publication-status role="status">Loading publication records...</span>
-          <span data-publication-query>PubMed feed: lab researcher identifiers</span>
-        </div>
-
         <div class="publication-toolbar" aria-label="Publication view options">
           <div class="publication-tabs" role="tablist" aria-label="Publication list view">
             <button
@@ -295,7 +291,13 @@
               <span data-publication-count></span>
             </button>
           </div>
-          <p class="publication-summary" data-publication-summary role="status"></p>
+          <details class="publication-meta">
+            <summary>
+              <span data-publication-status role="status">Loading publication records...</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </summary>
+            <p data-publication-query>Publication sources</p>
+          </details>
         </div>
 
         <div class="publication-filters" data-publication-filters hidden>
@@ -304,7 +306,7 @@
             <i data-lucide="search" aria-hidden="true"></i>
             <input
               type="search"
-              placeholder="Search title, author, or journal"
+              placeholder="Title, author, journal or DOI"
               autocomplete="off"
               data-publication-search
             />
@@ -318,6 +320,7 @@
           </label>
         </div>
 
+        <p class="publication-summary" data-publication-summary role="status"></p>
         <div class="publication-list" id="publications-panel" data-publication-list role="tabpanel" aria-labelledby="publications-tab-recent" tabindex="0">
           <article class="publication-card skeleton">
             <div></div>

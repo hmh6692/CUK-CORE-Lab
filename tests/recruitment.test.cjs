@@ -23,6 +23,11 @@ test("both languages render the three recruitment questions and local actions", 
     assert.equal(document.querySelector(".recruitment-research").getAttribute("href"), "#research");
     assert.ok(document.querySelector(".prospective-note").textContent.includes(note.recruitment.contactTitle));
     assert.ok(document.getElementById("prospective-members"));
+    const link = document.querySelector("[data-join-link]");
+    assert.equal(link.hidden, false);
+    assert.equal(link.getAttribute("href"), "#prospective-members");
+    assert.equal(link.textContent, page.startsWith("social") ? "진학 안내" : "Join the Lab");
+    assert.equal(document.querySelector("[data-brand-home]").getAttribute("href"), "#top");
     assert.ok(document.getElementById("research"));
     assert.equal(document.querySelectorAll(".prospective-note form, .prospective-note input").length, 0);
     assert.equal(document.querySelectorAll(".member-card img, .member-card .initials").length, 0);
@@ -55,6 +60,7 @@ test("recruitment content is escaped and plain notes retain their original shape
   assert.ok(document.querySelector(".prospective-note").textContent.includes("<img src=x"));
   delete note.recruitment;
   api.renderPageContent(content);
+  assert.equal(document.querySelector("[data-join-link]").hidden, true);
   assert.equal(document.querySelectorAll(".recruitment-questions, .recruitment-contact").length, 0);
   assert.equal(document.querySelector(".team-notes h3").textContent, note.title);
 });
